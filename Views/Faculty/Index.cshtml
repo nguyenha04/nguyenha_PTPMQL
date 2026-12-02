@@ -1,35 +1,65 @@
+
 @model IEnumerable<DemoMVC.Models.Entities.Faculty>
 
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Quản lý khoa";
 }
 
-<h1>Index</h1>
+<h2 class="text-primary mb-3">Quản lý khoa</h2>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Success"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<a asp-action="Create" class="btn btn-primary mb-3">
+    Thêm khoa
+</a>
+
+<table class="table table-bordered table-striped">
+    <thead class="table-dark">
         <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.FacultyName)
-            </th>
-            <th></th>
+            <th>Mã khoa</th>
+            <th>Tên khoa</th>
+            <th>Thao tác</th>
         </tr>
     </thead>
+
     <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.FacultyName)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.FacultyId">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.FacultyId">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.FacultyId">Delete</a>
-            </td>
-        </tr>
-}
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.FacultyId</td>
+                <td>@item.FacultyName</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@item.FacultyId"
+                       class="btn btn-warning btn-sm">
+                        Sửa
+                    </a>
+
+                    <a asp-action="Details"
+                       asp-route-id="@item.FacultyId"
+                       class="btn btn-info btn-sm">
+                        Chi tiết
+                    </a>
+
+                    <a asp-action="Delete"
+                       asp-route-id="@item.FacultyId"
+                       class="btn btn-danger btn-sm">
+                        Xóa
+                    </a>
+                </td>
+            </tr>
+        }
     </tbody>
 </table>
