@@ -15,24 +15,63 @@ namespace DemoMVC.Controllers
             _context = context;
         }
 
-        // =========================================
-        // 1. TRANG DANH SÁCH SINH VIÊN
-        // =========================================
+        // 1. Trang quản lý sinh viên
         [HttpGet]
         public IActionResult Index()
         {
             return View();
         }
 
-        // =========================================
-        // 2. AJAX - LẤY DANH SÁCH SINH VIÊN
-        // =========================================
+        // 2. AJAX - Lấy danh sách sinh viên có phân trang và tìm kiếm
         [HttpGet]
-        public async Task<IActionResult> GetStudents()
+        public async Task<IActionResult> GetStudents(
+            int page = 1,
+            int pageSize = 5,
+            string keyword = "")
         {
-            var students = await _context.Students
+            // Kiểm tra tham số đầu vào
+            page = Math.Max(1, page);
+
+            // Chỉ chấp nhận các kích thước trang được quy định
+            int[] allowedPageSizes = { 5, 10, 20, 50 };
+
+            if (!allowedPageSizes.Contains(pageSize))
+            {
+                pageSize = 5;
+            }
+
+            keyword = (keyword ?? "").Trim();
+
+            // Tạo truy vấn ban đầu
+            var query = _context.Students
                 .AsNoTracking()
+                .AsQueryable();
+
+            // Tìm theo mã sinh viên hoặc họ tên
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                query = query.Where(s =>
+                    s.StudentCode.Contains(keyword) ||
+                    s.FullName.Contains(keyword));
+            }
+
+            // Đếm tổng số bản ghi sau khi tìm kiếm
+            int totalItems = await query.CountAsync();
+
+            // Tính tổng số trang
+            int totalPages = Math.Max(
+                1,
+                (int)Math.Ceiling(totalItems / (double)pageSize)
+            );
+
+            // Đảm bảo trang hiện tại không vượt quá tổng số trang
+            page = Math.Min(page, totalPages);
+
+            // Lấy dữ liệu của trang hiện tại
+            var students = await query
                 .OrderBy(s => s.StudentCode)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
                 .Select(s => new
                 {
                     studentCode = s.StudentCode,
@@ -47,13 +86,18 @@ namespace DemoMVC.Controllers
             return Ok(new
             {
                 success = true,
-                data = students
+                data = students,
+                pagination = new
+                {
+                    currentPage = page,
+                    pageSize = pageSize,
+                    totalItems = totalItems,
+                    totalPages = totalPages
+                }
             });
         }
 
-        // =========================================
-        // 3. AJAX - LẤY DANH SÁCH KHOA
-        // =========================================
+        // 3. AJAX - Lấy danh sách khoa
         [HttpGet]
         public async Task<IActionResult> GetFaculties()
         {
@@ -74,9 +118,7 @@ namespace DemoMVC.Controllers
             });
         }
 
-        // =========================================
-        // 4. AJAX - THÊM SINH VIÊN
-        // =========================================
+        // 4. AJAX - Thêm sinh viên
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateAjax(
@@ -84,10 +126,8 @@ namespace DemoMVC.Controllers
         {
             try
             {
-                // Sinh mã sinh viên tự động
                 student.StudentCode = await GenerateStudentCodeAsync();
 
-                // Mã sinh viên không được gửi từ form
                 ModelState.Remove(nameof(Student.StudentCode));
 
                 if (!ModelState.IsValid)
@@ -100,7 +140,6 @@ namespace DemoMVC.Controllers
                     });
                 }
 
-                // Kiểm tra khoa
                 bool facultyExists = await _context.Faculties
                     .AnyAsync(f => f.FacultyId == student.FacultyId);
 
@@ -113,7 +152,6 @@ namespace DemoMVC.Controllers
                     });
                 }
 
-                // Kiểm tra mã trùng
                 bool codeExists = await _context.Students
                     .AnyAsync(s => s.StudentCode == student.StudentCode);
 
@@ -127,7 +165,6 @@ namespace DemoMVC.Controllers
                 }
 
                 _context.Students.Add(student);
-
                 await _context.SaveChangesAsync();
 
                 return Ok(new
@@ -158,9 +195,7 @@ namespace DemoMVC.Controllers
             }
         }
 
-        // =========================================
-        // 5. AJAX - SỬA SINH VIÊN
-        // =========================================
+        // 5. AJAX - Sửa sinh viên
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditAjax(
@@ -213,8 +248,6 @@ namespace DemoMVC.Controllers
 
             try
             {
-                // Chỉ cập nhật họ tên và khoa
-                // Không thay đổi mã sinh viên
                 existingStudent.FullName = student.FullName;
                 existingStudent.FacultyId = student.FacultyId;
 
@@ -236,9 +269,7 @@ namespace DemoMVC.Controllers
             }
         }
 
-        // =========================================
-        // 6. AJAX - XÓA SINH VIÊN
-        // =========================================
+        // 6. AJAX - Xóa sinh viên
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteAjax(string id)
@@ -267,7 +298,6 @@ namespace DemoMVC.Controllers
             try
             {
                 _context.Students.Remove(student);
-
                 await _context.SaveChangesAsync();
 
                 return Ok(new
@@ -286,9 +316,7 @@ namespace DemoMVC.Controllers
             }
         }
 
-        // =========================================
-        // 7. TỰ ĐỘNG SINH MÃ SINH VIÊN
-        // =========================================
+        // 7. Tự động sinh mã sinh viên
         private async Task<string> GenerateStudentCodeAsync()
         {
             const string prefix = "282105";
@@ -324,9 +352,7 @@ namespace DemoMVC.Controllers
             return prefix + nextSequence.ToString("D4");
         }
 
-        // =========================================
-        // 8. LẤY LỖI VALIDATION
-        // =========================================
+        // 8. Lấy lỗi Validation
         private Dictionary<string, string[]> GetValidationErrors()
         {
             return ModelState

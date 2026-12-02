@@ -16,18 +16,54 @@
         </button>
     </div>
 
-    <!-- THÔNG BÁO -->
     <div id="alertMessage"></div>
 
-    <!-- TOKEN CHỐNG CSRF -->
     <form id="antiForgeryForm">
         @Html.AntiForgeryToken()
     </form>
 
-    <!-- BẢNG SINH VIÊN -->
     <div class="card shadow-sm">
         <div class="card-body">
 
+            <!-- Tìm kiếm và chọn số dòng -->
+            <div class="row g-3 mb-3">
+
+                <div class="col-md-6">
+                    <label for="searchKeyword" class="form-label">
+                        Tìm kiếm sinh viên
+                    </label>
+
+                    <input type="search"
+                           class="form-control"
+                           id="searchKeyword"
+                           placeholder="Nhập mã sinh viên hoặc họ tên..." />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="pageSize" class="form-label">
+                        Số sinh viên mỗi trang
+                    </label>
+
+                    <select class="form-select" id="pageSize">
+                        <option value="5" selected>5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="50">50</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="button"
+                            class="btn btn-outline-secondary w-100"
+                            id="btnResetSearch">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                        Xóa tìm kiếm
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Bảng sinh viên -->
             <div class="table-responsive">
                 <table class="table table-bordered table-hover align-middle">
 
@@ -52,15 +88,27 @@
                 </table>
             </div>
 
+            <!-- Thông tin và nút phân trang -->
+            <div class="d-flex flex-column flex-md-row
+                        justify-content-between align-items-center gap-3 mt-3">
+
+                <div id="paginationInfo" class="text-muted small">
+                    Đang tải dữ liệu...
+                </div>
+
+                <nav aria-label="Phân trang sinh viên">
+                    <ul class="pagination mb-0"
+                        id="paginationContainer">
+                    </ul>
+                </nav>
+
+            </div>
+
         </div>
     </div>
-
 </div>
 
-<!-- ====================================== -->
-<!-- MODAL THÊM / SỬA SINH VIÊN -->
-<!-- ====================================== -->
-
+<!-- Modal thêm / sửa sinh viên -->
 <div class="modal fade"
      id="studentModal"
      tabindex="-1"
@@ -68,7 +116,6 @@
      aria-hidden="true">
 
     <div class="modal-dialog">
-
         <div class="modal-content">
 
             <div class="modal-header">
@@ -92,7 +139,7 @@
                            name="StudentCode" />
 
                     <div class="mb-3">
-                        <label class="form-label">
+                        <label class="form-label" for="FullName">
                             Họ và tên
                         </label>
 
@@ -108,18 +155,14 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">
+                        <label class="form-label" for="FacultyId">
                             Khoa
                         </label>
 
                         <select class="form-select"
                                 id="FacultyId"
                                 name="FacultyId">
-
-                            <option value="">
-                                -- Chọn khoa --
-                            </option>
-
+                            <option value="">-- Chọn khoa --</option>
                         </select>
 
                         <div class="text-danger small"
@@ -133,7 +176,6 @@
                     </div>
 
                 </form>
-
             </div>
 
             <div class="modal-footer">
@@ -153,7 +195,6 @@
             </div>
 
         </div>
-
     </div>
 </div>
 
