@@ -1,14 +1,73 @@
+
 @model DemoMVC.Models.Entities.Student
 
-<h2>Edit Student</h2>
-<form asp-action="Edit" method="post">
-    <div class="form-group">
-        <label for="StudentCode">Ma SV</label>
-        <input type="text" class="form-control" name="StudentCode" value="@Model.StudentCode" readonly />
-    </div>
-    <div class="form-group">
-        <label for="FullName">Ho Ten SV</label>
-        <input type="text" class="form-control" name="FullName" value="@Model.FullName" />
-    </div>
-    <button type="submit" class="btn btn-primary">Submit</button>
-</form>
+@{
+    ViewData["Title"] = "Sửa sinh viên";
+}
+
+<div class="container mt-4">
+    <h2>Sửa thông tin sinh viên</h2>
+    <hr />
+
+    <form asp-action="Edit"
+          asp-route-id="@Model.StudentCode"
+          method="post">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden" asp-for="StudentCode" />
+
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="StudentCode" class="form-label">
+                Mã sinh viên
+            </label>
+
+            <input asp-for="StudentCode"
+                   class="form-control"
+                   readonly />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">
+                Họ và tên
+            </label>
+
+            <input asp-for="FullName" class="form-control" />
+
+            <span asp-validation-for="FullName"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FacultyId" class="form-label">
+                Khoa
+            </label>
+
+            <select asp-for="FacultyId"
+                    asp-items="ViewBag.FacultyId"
+                    class="form-select">
+                <option value="">-- Chọn khoa --</option>
+            </select>
+
+            <span asp-validation-for="FacultyId"
+                  class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Lưu thay đổi
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Quay lại
+        </a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

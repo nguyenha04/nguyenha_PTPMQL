@@ -1,3 +1,4 @@
+
 using System.ComponentModel.DataAnnotations;
 
 namespace DemoMVC.Models.Entities
@@ -5,10 +6,13 @@ namespace DemoMVC.Models.Entities
     public class Faculty
     {
         [Key]
-        [Required(ErrorMessage = "Ma khoa khong duoc de trong")]
+        [Required(ErrorMessage = "Mã khoa không được để trống")]
         public string FacultyId { get; set; } = default!;
-        [Required(ErrorMessage = "Ten khoa khong duoc de trong")]
+
+        [Required(ErrorMessage = "Tên khoa không được để trống")]
         public string FacultyName { get; set; } = default!;
-        public virtual ICollection<Student>? Students { get; set; }
+
+        public virtual ICollection<Student> Students { get; set; }
+            = new List<Student>();
     }
 }

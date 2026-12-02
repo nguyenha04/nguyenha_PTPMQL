@@ -2,109 +2,70 @@
 @model IEnumerable<DemoMVC.Models.ViewModels.StudentVM>
 
 @{
-    ViewData["Title"] = "Quản lý sinh viên";
+    ViewData["Title"] = "Danh sách sinh viên";
 }
 
 <div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>Danh sách sinh viên</h2>
 
-    <!-- Tiêu đề sử dụng ViewBag -->
-    <h2 class="text-primary">@ViewBag.Title</h2>
-
-    <p class="text-muted">@ViewBag.Message</p>
-
-    <!-- Tổng số sinh viên sử dụng ViewBag -->
-    <div class="alert alert-info">
-        Tổng số sinh viên:
-        <strong>@ViewBag.TotalStudents</strong>
+        <a asp-action="Create" class="btn btn-primary">
+            Thêm sinh viên
+        </a>
     </div>
 
-    <!-- Thông báo thành công sử dụng TempData -->
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-success alert-dismissible fade show"
-             role="alert">
-
+        <div class="alert alert-success">
             @TempData["SuccessMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-            </button>
         </div>
     }
 
-    <!-- Thông báo lỗi sử dụng TempData -->
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="alert alert-danger alert-dismissible fade show"
-             role="alert">
-
+        <div class="alert alert-danger">
             @TempData["ErrorMessage"]
-
-            <button type="button"
-                    class="btn-close"
-                    data-bs-dismiss="alert"
-                    aria-label="Close">
-            </button>
         </div>
     }
 
-    <!-- Nút thêm sinh viên -->
-    <a asp-action="Create"
-       class="btn btn-primary mb-3">
-        <i class="bi bi-plus-circle"></i>
-        Thêm sinh viên
-    </a>
-
-    <!-- Bảng danh sách sinh viên -->
-    <table class="table table-bordered table-striped table-hover">
-
+    <table class="table table-bordered table-striped">
         <thead class="table-dark">
             <tr>
-                <th>Mã SV</th>
-                <th>Họ tên SV</th>
+                <th>Mã sinh viên</th>
+                <th>Họ và tên</th>
                 <th>Khoa</th>
-                <th width="200">Thao tác</th>
+                <th style="width: 240px;">Thao tác</th>
             </tr>
         </thead>
 
         <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.StudentCode</td>
-                        <td>@item.FullName</td>
-                        <td>@item.FacultyName</td>
-
-                        <td>
-                            <a asp-action="Edit"
-                               asp-route-id="@item.StudentCode"
-                               class="btn btn-warning btn-sm">
-                                Sửa
-                            </a>
-
-                            <a asp-action="Delete"
-                               asp-route-id="@item.StudentCode"
-                               class="btn btn-danger btn-sm">
-                                Xóa
-                            </a>
-                        </td>
-                    </tr>
-                }
-            }
-            else
+            @foreach (var item in Model)
             {
                 <tr>
-                    <td colspan="4" class="text-center">
-                        Chưa có sinh viên nào.
+                    <td>@item.StudentCode</td>
+                    <td>@item.FullName</td>
+                    <td>@item.FacultyName</td>
+                    <td>
+                        <a asp-action="Details"
+                           asp-route-id="@item.StudentCode"
+                           class="btn btn-info btn-sm">
+                            Chi tiết
+                        </a>
+
+                        <a asp-action="Edit"
+                           asp-route-id="@item.StudentCode"
+                           class="btn btn-warning btn-sm">
+                            Sửa
+                        </a>
+
+                        <a asp-action="Delete"
+                           asp-route-id="@item.StudentCode"
+                           class="btn btn-danger btn-sm">
+                            Xóa
+                        </a>
                     </td>
                 </tr>
             }
         </tbody>
-
     </table>
-
 </div>

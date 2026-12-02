@@ -1,7 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -20,156 +17,312 @@ namespace DemoMVC.Controllers
             _context = context;
         }
 
-        // GET: Student
+        // =========================================
+        // 1. DANH SÁCH SINH VIÊN - GET
+        // =========================================
         public async Task<IActionResult> Index()
         {
-            var result = await _context.Students
-                            .Select(s => new StudentVM
-                            {
-                                StudentCode = s.StudentCode,
-                                FullName = s.FullName,
-                                FacultyName = s.Faculty!.FacultyName
-                            })
-                            .ToListAsync();
-            return View(result);
+            var students = await _context.Students
+                .AsNoTracking()
+                .Select(s => new StudentVM
+                {
+                    StudentCode = s.StudentCode,
+                    FullName = s.FullName,
+                    FacultyName = s.Faculty != null
+                        ? s.Faculty.FacultyName
+                        : "Chưa phân khoa"
+                })
+                .ToListAsync();
+
+            return View(students);
         }
 
-        // GET: Student/Details/5
+        // =========================================
+        // 2. CHI TIẾT - GET
+        // =========================================
         public async Task<IActionResult> Details(string id)
         {
-            if (id == null)
-            {
+            if (string.IsNullOrWhiteSpace(id))
                 return NotFound();
-            }
 
             var student = await _context.Students
-                .FirstOrDefaultAsync(m => m.StudentCode == id);
+                .AsNoTracking()
+                .Include(s => s.Faculty)
+                .FirstOrDefaultAsync(s => s.StudentCode == id);
+
             if (student == null)
-            {
                 return NotFound();
-            }
 
             return View(student);
         }
 
-        // GET: Student/Create
-        public IActionResult Create()
+        // =========================================
+        // 3. CREATE - GET
+        // =========================================
+        public async Task<IActionResult> Create()
         {
-            ViewData["FacultyId"] = new SelectList(_context.Faculties, "FacultyId", "FacultyName");
+            await LoadFacultiesAsync();
             return View();
         }
 
-        // POST: Student/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
+        // =========================================
+        // 4. CREATE - POST
+        // =========================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("StudentCode,FullName,FacultyId")] Student student)
+        public async Task<IActionResult> Create(
+            [Bind("FullName,FacultyId")] Student student)
         {
-            if (ModelState.IsValid)
+            // Sinh mã tự động
+            try
             {
-                if (StudentExists(student.StudentCode))
+                student.StudentCode = await GenerateStudentCodeAsync();
+            }
+            catch (InvalidOperationException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+                await LoadFacultiesAsync(student.FacultyId);
+                return View(student);
+            }
+
+            // Mã không được nhập từ form nên bỏ lỗi validation cũ
+            ModelState.Remove(nameof(Student.StudentCode));
+
+            if (!ModelState.IsValid)
+            {
+                await LoadFacultiesAsync(student.FacultyId);
+                return View(student);
+            }
+
+            try
+            {
+                // Kiểm tra mã đã tồn tại
+                bool exists = await _context.Students
+                    .AnyAsync(s => s.StudentCode == student.StudentCode);
+
+                if (exists)
                 {
-                    ModelState.AddModelError("StudentCode", "Ma sinh vien da ton tai");
+                    ModelState.AddModelError(
+                        "",
+                        "Mã sinh viên đã tồn tại. Vui lòng thử lại."
+                    );
+
+                    await LoadFacultiesAsync(student.FacultyId);
                     return View(student);
                 }
-                _context.Add(student);
+
+                _context.Students.Add(student);
                 await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] =
+                    $"Thêm sinh viên thành công! Mã: {student.StudentCode}";
+
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["FacultyId"] = new SelectList(_context.Faculties, "FacultyId", "FacultyName", student.FacultyId);
-            return View(student);
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Không thể thêm sinh viên. Hãy kiểm tra dữ liệu và thử lại."
+                );
+
+                await LoadFacultiesAsync(student.FacultyId);
+                return View(student);
+            }
         }
 
-        // GET: Student/Edit/5
+        // =========================================
+        // 5. EDIT - GET
+        // =========================================
         public async Task<IActionResult> Edit(string id)
         {
-            if (id == null)
-            {
+            if (string.IsNullOrWhiteSpace(id))
                 return NotFound();
-            }
-
-            var student = await _context.Students.FindAsync(id);
-            if (student == null)
-            {
-                return NotFound();
-            }
-            ViewData["FacultyId"] = new SelectList(_context.Faculties, "FacultyId", "FacultyName", student.FacultyId);
-            return View(student);
-        }
-
-        // POST: Student/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(string id, [Bind("StudentCode,FullName,FacultyId")] Student student)
-        {
-            if (id != student.StudentCode)
-            {
-                return NotFound();
-            }
-
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(student);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!StudentExists(student.StudentCode))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["FacultyId"] = new SelectList(_context.Faculties, "FacultyId", "FacultyName", student.FacultyId);
-            return View(student);
-        }
-
-        // GET: Student/Delete/5
-        public async Task<IActionResult> Delete(string id)
-        {
-            if (id == null)
-            {
-                return NotFound();
-            }
 
             var student = await _context.Students
-                .FirstOrDefaultAsync(m => m.StudentCode == id);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s => s.StudentCode == id);
+
             if (student == null)
-            {
                 return NotFound();
-            }
+
+            await LoadFacultiesAsync(student.FacultyId);
 
             return View(student);
         }
 
-        // POST: Student/Delete/5
+        // =========================================
+        // 6. EDIT - POST
+        // =========================================
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(
+            string id,
+            [Bind("StudentCode,FullName,FacultyId")] Student student)
+        {
+            if (string.IsNullOrWhiteSpace(id) ||
+                id != student.StudentCode)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                await LoadFacultiesAsync(student.FacultyId);
+                return View(student);
+            }
+
+            try
+            {
+                // Lấy bản ghi hiện tại từ database
+                var existingStudent = await _context.Students
+                    .FirstOrDefaultAsync(s => s.StudentCode == id);
+
+                if (existingStudent == null)
+                    return NotFound();
+
+                // Chỉ cập nhật hai trường được phép
+                existingStudent.FullName = student.FullName;
+                existingStudent.FacultyId = student.FacultyId;
+
+                await _context.SaveChangesAsync();
+
+                TempData["SuccessMessage"] =
+                    "Cập nhật sinh viên thành công!";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                bool exists = await _context.Students
+                    .AnyAsync(s => s.StudentCode == id);
+
+                if (!exists)
+                    return NotFound();
+
+                throw;
+            }
+            catch (DbUpdateException)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "Không thể cập nhật sinh viên. Vui lòng kiểm tra lại dữ liệu."
+                );
+
+                await LoadFacultiesAsync(student.FacultyId);
+                return View(student);
+            }
+        }
+
+        // =========================================
+        // 7. DELETE - GET
+        // =========================================
+        public async Task<IActionResult> Delete(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id))
+                return NotFound();
+
+            var student = await _context.Students
+                .AsNoTracking()
+                .Include(s => s.Faculty)
+                .FirstOrDefaultAsync(s => s.StudentCode == id);
+
+            if (student == null)
+                return NotFound();
+
+            return View(student);
+        }
+
+        // =========================================
+        // 8. DELETE - POST
+        // =========================================
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
-            var student = await _context.Students.FindAsync(id);
-            if (student != null)
+            if (string.IsNullOrWhiteSpace(id))
+                return BadRequest();
+
+            var student = await _context.Students
+                .FirstOrDefaultAsync(s => s.StudentCode == id);
+
+            if (student == null)
+                return NotFound();
+
+            try
             {
                 _context.Students.Remove(student);
-            }
+                await _context.SaveChangesAsync();
 
-            await _context.SaveChangesAsync();
-            return RedirectToAction(nameof(Index));
+                TempData["SuccessMessage"] =
+                    "Xóa sinh viên thành công!";
+
+                return RedirectToAction(nameof(Index));
+            }
+            catch (DbUpdateException)
+            {
+                TempData["ErrorMessage"] =
+                    "Không thể xóa sinh viên. Vui lòng thử lại.";
+
+                return RedirectToAction(nameof(Index));
+            }
         }
 
-        private bool StudentExists(string id)
+        // =========================================
+        // 9. SINH MÃ SINH VIÊN
+        // =========================================
+        private async Task<string> GenerateStudentCodeAsync()
         {
-            return _context.Students.Any(e => e.StudentCode == id);
+            const string prefix = "282105";
+
+            var codes = await _context.Students
+                .AsNoTracking()
+                .Where(s => s.StudentCode.StartsWith(prefix))
+                .Select(s => s.StudentCode)
+                .ToListAsync();
+
+            int maxSequence = codes
+                .Where(code => code.Length == 10)
+                .Select(code =>
+                {
+                    string suffix = code.Substring(6, 4);
+
+                    return int.TryParse(suffix, out int number)
+                        ? number
+                        : 0;
+                })
+                .DefaultIfEmpty(0)
+                .Max();
+
+            int nextSequence = maxSequence + 1;
+
+            if (nextSequence > 9999)
+            {
+                throw new InvalidOperationException(
+                    "Đã vượt quá số lượng mã sinh viên cho tiền tố 282105."
+                );
+            }
+
+            return prefix + nextSequence.ToString("D4");
+        }
+
+        // =========================================
+        // 10. NẠP DANH SÁCH KHOA
+        // =========================================
+        private async Task LoadFacultiesAsync(
+            string? selectedFaculty = null)
+        {
+            var faculties = await _context.Faculties
+                .AsNoTracking()
+                .OrderBy(f => f.FacultyName)
+                .ToListAsync();
+
+            ViewData["FacultyId"] = new SelectList(
+                faculties,
+                "FacultyId",
+                "FacultyName",
+                selectedFaculty
+            );
         }
     }
 }

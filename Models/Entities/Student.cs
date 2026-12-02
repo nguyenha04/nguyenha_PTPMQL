@@ -1,18 +1,23 @@
+
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Text;
+
 namespace DemoMVC.Models.Entities
 {
     public class Student
     {
         [Key]
-
-        [MinLength(6, ErrorMessage = "Ma sinh vien phai co it nhat 6 ky tu")]
+        [Required(ErrorMessage = "Mã sinh viên không được để trống")]
+        [MinLength(6, ErrorMessage = "Mã sinh viên phải có ít nhất 6 ký tự")]
         public string StudentCode { get; set; } = default!;
-        [Required(ErrorMessage = "Ho va ten khong duoc de trong")]
+
+        [Required(ErrorMessage = "Họ và tên không được để trống")]
         public string FullName { get; set; } = default!;
+
+        [Required(ErrorMessage = "Vui lòng chọn khoa")]
         public string FacultyId { get; set; } = default!;
-        [ForeignKey("FacultyId")]
-        public virtual Faculty? Faculty { get; set; } = default!;
-    }    
+
+        [ForeignKey(nameof(FacultyId))]
+        public virtual Faculty? Faculty { get; set; }
+    }
 }

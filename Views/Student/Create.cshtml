@@ -1,39 +1,64 @@
+
 @model DemoMVC.Models.Entities.Student
 
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "Thêm sinh viên";
 }
 
-<h1>Create</h1>
+<div class="container mt-4">
+    <h2>Thêm sinh viên</h2>
+    <hr />
 
-<h4>Student</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <div class="form-group">
-                <label asp-for="StudentCode" class="control-label"></label>
-                <input asp-for="StudentCode" class="form-control" />
-                <span asp-validation-for="StudentCode" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="FullName" class="control-label"></label>
-                <input asp-for="FullName" class="form-control" />
-                <span asp-validation-for="FullName" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
-    </div>
-    
-</div>
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
 
-<div>
-    <a asp-action="Index">Back to List</a>
+        <div asp-validation-summary="All"
+             class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="FullName" class="form-label">
+                Họ và tên
+            </label>
+
+            <input asp-for="FullName"
+                   class="form-control"
+                   placeholder="Nhập họ và tên" />
+
+            <span asp-validation-for="FullName"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="FacultyId" class="form-label">
+                Khoa
+            </label>
+
+            <select asp-for="FacultyId"
+                    asp-items="ViewBag.FacultyId"
+                    class="form-select">
+                <option value="">-- Chọn khoa --</option>
+            </select>
+
+            <span asp-validation-for="FacultyId"
+                  class="text-danger"></span>
+        </div>
+
+        <div class="alert alert-info">
+            Mã sinh viên sẽ được hệ thống tự động tạo.
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Thêm sinh viên
+        </button>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Quay lại
+        </a>
+    </form>
 </div>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
 }
