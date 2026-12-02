@@ -1,10 +1,20 @@
-using DemoMVC.Models;
+
 using Microsoft.EntityFrameworkCore;
+using DemoMVC.Models.Entities;
 
 namespace DemoMVC.Data
 {
-    public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : DbContext(options)
+    public class ApplicationDbContext : DbContext
     {
-        public DbSet<Student> Students { get; set; } = default!;
+        public ApplicationDbContext(
+            DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        // Khai báo các bảng trong Database
+        public DbSet<Student> Students { get; set; }
+
+        public DbSet<Faculty> Faculties { get; set;}
     }
 }
