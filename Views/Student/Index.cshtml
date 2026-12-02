@@ -1,71 +1,162 @@
 
-@model IEnumerable<DemoMVC.Models.ViewModels.StudentVM>
-
 @{
-    ViewData["Title"] = "Danh sách sinh viên";
+    ViewData["Title"] = "Quản lý sinh viên";
 }
 
 <div class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>Danh sách sinh viên</h2>
 
-        <a asp-action="Create" class="btn btn-primary">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>QUẢN LÝ SINH VIÊN</h2>
+
+        <button type="button"
+                class="btn btn-primary"
+                id="btnAdd">
+            <i class="bi bi-plus-circle"></i>
             Thêm sinh viên
-        </a>
+        </button>
     </div>
 
-    @if (TempData["SuccessMessage"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["SuccessMessage"]
+    <!-- THÔNG BÁO -->
+    <div id="alertMessage"></div>
+
+    <!-- TOKEN CHỐNG CSRF -->
+    <form id="antiForgeryForm">
+        @Html.AntiForgeryToken()
+    </form>
+
+    <!-- BẢNG SINH VIÊN -->
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <div class="table-responsive">
+                <table class="table table-bordered table-hover align-middle">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>STT</th>
+                            <th>Mã sinh viên</th>
+                            <th>Họ và tên</th>
+                            <th>Khoa</th>
+                            <th style="width: 180px;">Thao tác</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="studentTableBody">
+                        <tr>
+                            <td colspan="5" class="text-center">
+                                Đang tải dữ liệu...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
         </div>
-    }
+    </div>
 
-    @if (TempData["ErrorMessage"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["ErrorMessage"]
-        </div>
-    }
-
-    <table class="table table-bordered table-striped">
-        <thead class="table-dark">
-            <tr>
-                <th>Mã sinh viên</th>
-                <th>Họ và tên</th>
-                <th>Khoa</th>
-                <th style="width: 240px;">Thao tác</th>
-            </tr>
-        </thead>
-
-        <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.StudentCode</td>
-                    <td>@item.FullName</td>
-                    <td>@item.FacultyName</td>
-                    <td>
-                        <a asp-action="Details"
-                           asp-route-id="@item.StudentCode"
-                           class="btn btn-info btn-sm">
-                            Chi tiết
-                        </a>
-
-                        <a asp-action="Edit"
-                           asp-route-id="@item.StudentCode"
-                           class="btn btn-warning btn-sm">
-                            Sửa
-                        </a>
-
-                        <a asp-action="Delete"
-                           asp-route-id="@item.StudentCode"
-                           class="btn btn-danger btn-sm">
-                            Xóa
-                        </a>
-                    </td>
-                </tr>
-            }
-        </tbody>
-    </table>
 </div>
+
+<!-- ====================================== -->
+<!-- MODAL THÊM / SỬA SINH VIÊN -->
+<!-- ====================================== -->
+
+<div class="modal fade"
+     id="studentModal"
+     tabindex="-1"
+     aria-labelledby="studentModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog">
+
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="studentModalLabel">
+                    Thêm sinh viên
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Đóng">
+                </button>
+            </div>
+
+            <div class="modal-body">
+
+                <form id="studentForm">
+
+                    <input type="hidden"
+                           id="StudentCode"
+                           name="StudentCode" />
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Họ và tên
+                        </label>
+
+                        <input type="text"
+                               class="form-control"
+                               id="FullName"
+                               name="FullName"
+                               placeholder="Nhập họ và tên" />
+
+                        <div class="text-danger small"
+                             id="FullNameError">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">
+                            Khoa
+                        </label>
+
+                        <select class="form-select"
+                                id="FacultyId"
+                                name="FacultyId">
+
+                            <option value="">
+                                -- Chọn khoa --
+                            </option>
+
+                        </select>
+
+                        <div class="text-danger small"
+                             id="FacultyIdError">
+                        </div>
+                    </div>
+
+                    <div class="alert alert-info"
+                         id="studentCodeInfo">
+                        Mã sinh viên sẽ được hệ thống tự động tạo.
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="modal-footer">
+
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Đóng
+                </button>
+
+                <button type="button"
+                        class="btn btn-primary"
+                        id="btnSave">
+                    Lưu dữ liệu
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/student.js" asp-append-version="true"></script>
+}

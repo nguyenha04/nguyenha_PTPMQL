@@ -1,10 +1,8 @@
 
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using DemoMVC.Data;
 using DemoMVC.Models.Entities;
-using DemoMVC.Models.ViewModels;
 
 namespace DemoMVC.Controllers
 {
@@ -18,258 +16,278 @@ namespace DemoMVC.Controllers
         }
 
         // =========================================
-        // 1. DANH SÁCH SINH VIÊN - GET
+        // 1. TRANG DANH SÁCH SINH VIÊN
         // =========================================
-        public async Task<IActionResult> Index()
+        [HttpGet]
+        public IActionResult Index()
+        {
+            return View();
+        }
+
+        // =========================================
+        // 2. AJAX - LẤY DANH SÁCH SINH VIÊN
+        // =========================================
+        [HttpGet]
+        public async Task<IActionResult> GetStudents()
         {
             var students = await _context.Students
                 .AsNoTracking()
-                .Select(s => new StudentVM
+                .OrderBy(s => s.StudentCode)
+                .Select(s => new
                 {
-                    StudentCode = s.StudentCode,
-                    FullName = s.FullName,
-                    FacultyName = s.Faculty != null
+                    studentCode = s.StudentCode,
+                    fullName = s.FullName,
+                    facultyId = s.FacultyId,
+                    facultyName = s.Faculty != null
                         ? s.Faculty.FacultyName
                         : "Chưa phân khoa"
                 })
                 .ToListAsync();
 
-            return View(students);
+            return Ok(new
+            {
+                success = true,
+                data = students
+            });
         }
 
         // =========================================
-        // 2. CHI TIẾT - GET
+        // 3. AJAX - LẤY DANH SÁCH KHOA
         // =========================================
-        public async Task<IActionResult> Details(string id)
+        [HttpGet]
+        public async Task<IActionResult> GetFaculties()
         {
-            if (string.IsNullOrWhiteSpace(id))
-                return NotFound();
-
-            var student = await _context.Students
+            var faculties = await _context.Faculties
                 .AsNoTracking()
-                .Include(s => s.Faculty)
-                .FirstOrDefaultAsync(s => s.StudentCode == id);
+                .OrderBy(f => f.FacultyName)
+                .Select(f => new
+                {
+                    facultyId = f.FacultyId,
+                    facultyName = f.FacultyName
+                })
+                .ToListAsync();
 
-            if (student == null)
-                return NotFound();
-
-            return View(student);
+            return Ok(new
+            {
+                success = true,
+                data = faculties
+            });
         }
 
         // =========================================
-        // 3. CREATE - GET
-        // =========================================
-        public async Task<IActionResult> Create()
-        {
-            await LoadFacultiesAsync();
-            return View();
-        }
-
-        // =========================================
-        // 4. CREATE - POST
+        // 4. AJAX - THÊM SINH VIÊN
         // =========================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(
+        public async Task<IActionResult> CreateAjax(
             [Bind("FullName,FacultyId")] Student student)
         {
-            // Sinh mã tự động
             try
             {
+                // Sinh mã sinh viên tự động
                 student.StudentCode = await GenerateStudentCodeAsync();
-            }
-            catch (InvalidOperationException ex)
-            {
-                ModelState.AddModelError("", ex.Message);
-                await LoadFacultiesAsync(student.FacultyId);
-                return View(student);
-            }
 
-            // Mã không được nhập từ form nên bỏ lỗi validation cũ
-            ModelState.Remove(nameof(Student.StudentCode));
+                // Mã sinh viên không được gửi từ form
+                ModelState.Remove(nameof(Student.StudentCode));
 
-            if (!ModelState.IsValid)
-            {
-                await LoadFacultiesAsync(student.FacultyId);
-                return View(student);
-            }
+                if (!ModelState.IsValid)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Dữ liệu không hợp lệ.",
+                        errors = GetValidationErrors()
+                    });
+                }
 
-            try
-            {
-                // Kiểm tra mã đã tồn tại
-                bool exists = await _context.Students
+                // Kiểm tra khoa
+                bool facultyExists = await _context.Faculties
+                    .AnyAsync(f => f.FacultyId == student.FacultyId);
+
+                if (!facultyExists)
+                {
+                    return BadRequest(new
+                    {
+                        success = false,
+                        message = "Khoa được chọn không tồn tại."
+                    });
+                }
+
+                // Kiểm tra mã trùng
+                bool codeExists = await _context.Students
                     .AnyAsync(s => s.StudentCode == student.StudentCode);
 
-                if (exists)
+                if (codeExists)
                 {
-                    ModelState.AddModelError(
-                        "",
-                        "Mã sinh viên đã tồn tại. Vui lòng thử lại."
-                    );
-
-                    await LoadFacultiesAsync(student.FacultyId);
-                    return View(student);
+                    return Conflict(new
+                    {
+                        success = false,
+                        message = "Mã sinh viên đã tồn tại. Vui lòng thử lại."
+                    });
                 }
 
                 _context.Students.Add(student);
+
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] =
-                    $"Thêm sinh viên thành công! Mã: {student.StudentCode}";
-
-                return RedirectToAction(nameof(Index));
+                return Ok(new
+                {
+                    success = true,
+                    message = "Thêm sinh viên thành công!",
+                    data = new
+                    {
+                        studentCode = student.StudentCode
+                    }
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
             catch (DbUpdateException)
             {
-                ModelState.AddModelError(
-                    "",
-                    "Không thể thêm sinh viên. Hãy kiểm tra dữ liệu và thử lại."
-                );
-
-                await LoadFacultiesAsync(student.FacultyId);
-                return View(student);
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Không thể lưu sinh viên vào Database."
+                });
             }
         }
 
         // =========================================
-        // 5. EDIT - GET
-        // =========================================
-        public async Task<IActionResult> Edit(string id)
-        {
-            if (string.IsNullOrWhiteSpace(id))
-                return NotFound();
-
-            var student = await _context.Students
-                .AsNoTracking()
-                .FirstOrDefaultAsync(s => s.StudentCode == id);
-
-            if (student == null)
-                return NotFound();
-
-            await LoadFacultiesAsync(student.FacultyId);
-
-            return View(student);
-        }
-
-        // =========================================
-        // 6. EDIT - POST
+        // 5. AJAX - SỬA SINH VIÊN
         // =========================================
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(
-            string id,
+        public async Task<IActionResult> EditAjax(
             [Bind("StudentCode,FullName,FacultyId")] Student student)
         {
-            if (string.IsNullOrWhiteSpace(id) ||
-                id != student.StudentCode)
+            if (string.IsNullOrWhiteSpace(student.StudentCode))
             {
-                return BadRequest();
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Mã sinh viên không hợp lệ."
+                });
             }
 
             if (!ModelState.IsValid)
             {
-                await LoadFacultiesAsync(student.FacultyId);
-                return View(student);
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Dữ liệu không hợp lệ.",
+                    errors = GetValidationErrors()
+                });
+            }
+
+            var existingStudent = await _context.Students
+                .FirstOrDefaultAsync(
+                    s => s.StudentCode == student.StudentCode
+                );
+
+            if (existingStudent == null)
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Không tìm thấy sinh viên."
+                });
+            }
+
+            bool facultyExists = await _context.Faculties
+                .AnyAsync(f => f.FacultyId == student.FacultyId);
+
+            if (!facultyExists)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Khoa được chọn không tồn tại."
+                });
             }
 
             try
             {
-                // Lấy bản ghi hiện tại từ database
-                var existingStudent = await _context.Students
-                    .FirstOrDefaultAsync(s => s.StudentCode == id);
-
-                if (existingStudent == null)
-                    return NotFound();
-
-                // Chỉ cập nhật hai trường được phép
+                // Chỉ cập nhật họ tên và khoa
+                // Không thay đổi mã sinh viên
                 existingStudent.FullName = student.FullName;
                 existingStudent.FacultyId = student.FacultyId;
 
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] =
-                    "Cập nhật sinh viên thành công!";
-
-                return RedirectToAction(nameof(Index));
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-                bool exists = await _context.Students
-                    .AnyAsync(s => s.StudentCode == id);
-
-                if (!exists)
-                    return NotFound();
-
-                throw;
+                return Ok(new
+                {
+                    success = true,
+                    message = "Cập nhật sinh viên thành công!"
+                });
             }
             catch (DbUpdateException)
             {
-                ModelState.AddModelError(
-                    "",
-                    "Không thể cập nhật sinh viên. Vui lòng kiểm tra lại dữ liệu."
-                );
-
-                await LoadFacultiesAsync(student.FacultyId);
-                return View(student);
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Không thể cập nhật sinh viên."
+                });
             }
         }
 
         // =========================================
-        // 7. DELETE - GET
+        // 6. AJAX - XÓA SINH VIÊN
         // =========================================
-        public async Task<IActionResult> Delete(string id)
-        {
-            if (string.IsNullOrWhiteSpace(id))
-                return NotFound();
-
-            var student = await _context.Students
-                .AsNoTracking()
-                .Include(s => s.Faculty)
-                .FirstOrDefaultAsync(s => s.StudentCode == id);
-
-            if (student == null)
-                return NotFound();
-
-            return View(student);
-        }
-
-        // =========================================
-        // 8. DELETE - POST
-        // =========================================
-        [HttpPost, ActionName("Delete")]
+        [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> DeleteConfirmed(string id)
+        public async Task<IActionResult> DeleteAjax(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
-                return BadRequest();
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Mã sinh viên không hợp lệ."
+                });
+            }
 
             var student = await _context.Students
                 .FirstOrDefaultAsync(s => s.StudentCode == id);
 
             if (student == null)
-                return NotFound();
+            {
+                return NotFound(new
+                {
+                    success = false,
+                    message = "Không tìm thấy sinh viên."
+                });
+            }
 
             try
             {
                 _context.Students.Remove(student);
+
                 await _context.SaveChangesAsync();
 
-                TempData["SuccessMessage"] =
-                    "Xóa sinh viên thành công!";
-
-                return RedirectToAction(nameof(Index));
+                return Ok(new
+                {
+                    success = true,
+                    message = "Xóa sinh viên thành công!"
+                });
             }
             catch (DbUpdateException)
             {
-                TempData["ErrorMessage"] =
-                    "Không thể xóa sinh viên. Vui lòng thử lại.";
-
-                return RedirectToAction(nameof(Index));
+                return StatusCode(500, new
+                {
+                    success = false,
+                    message = "Không thể xóa sinh viên."
+                });
             }
         }
 
         // =========================================
-        // 9. SINH MÃ SINH VIÊN
+        // 7. TỰ ĐỘNG SINH MÃ SINH VIÊN
         // =========================================
         private async Task<string> GenerateStudentCodeAsync()
         {
@@ -299,7 +317,7 @@ namespace DemoMVC.Controllers
             if (nextSequence > 9999)
             {
                 throw new InvalidOperationException(
-                    "Đã vượt quá số lượng mã sinh viên cho tiền tố 282105."
+                    "Đã vượt quá số lượng mã sinh viên."
                 );
             }
 
@@ -307,22 +325,25 @@ namespace DemoMVC.Controllers
         }
 
         // =========================================
-        // 10. NẠP DANH SÁCH KHOA
+        // 8. LẤY LỖI VALIDATION
         // =========================================
-        private async Task LoadFacultiesAsync(
-            string? selectedFaculty = null)
+        private Dictionary<string, string[]> GetValidationErrors()
         {
-            var faculties = await _context.Faculties
-                .AsNoTracking()
-                .OrderBy(f => f.FacultyName)
-                .ToListAsync();
-
-            ViewData["FacultyId"] = new SelectList(
-                faculties,
-                "FacultyId",
-                "FacultyName",
-                selectedFaculty
-            );
+            return ModelState
+                .Where(x =>
+                    x.Value != null &&
+                    x.Value.Errors.Count > 0
+                )
+                .ToDictionary(
+                    x => x.Key,
+                    x => x.Value!.Errors
+                        .Select(e =>
+                            string.IsNullOrWhiteSpace(e.ErrorMessage)
+                                ? "Dữ liệu không hợp lệ."
+                                : e.ErrorMessage
+                        )
+                        .ToArray()
+                );
         }
     }
 }
