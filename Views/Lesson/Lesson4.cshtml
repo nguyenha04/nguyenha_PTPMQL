@@ -1,43 +1,43 @@
-<h2>Nội dung buổi học ngày 03/09/2026</h2>
+﻿<h2>Ná»™i dung buá»•i há»c ngÃ y 03/09/2026</h2>
 
-<h3>1. Định tuyến trong MVC</h3>
+<h3>1. Äá»‹nh tuyáº¿n trong MVC</h3>
 <p>
-    - Route là cơ chế ánh xạ Url hoặc có thể nói Route chịu trách nhiệm điều hướng đến trang tương ứng với Url được nhập
+    - Route lÃ  cÆ¡ cháº¿ Ã¡nh xáº¡ Url hoáº·c cÃ³ thá»ƒ nÃ³i Route chá»‹u trÃ¡ch nhiá»‡m Ä‘iá»u hÆ°á»›ng Ä‘áº¿n trang tÆ°Æ¡ng á»©ng vá»›i Url Ä‘Æ°á»£c nháº­p
 </p>
 
 <p>
-    - cấu tạo của Route trong .NET MVC "{controller=Home}/{action=Index}/{id?}" trong đó:
-    + Home là giá trị nhập vào tương ứng với tên của controller bỏ hậu tố controller
-    + Index là tên method public
-    + id là tham số
+- cáº¥u táº¡o cá»§a Route trong .NET MVC "{controller=Home}/{action=Index}/{id?}" trong Ä‘Ã³:
+    + Home lÃ  giÃ¡ trá»‹ nháº­p vÃ o tÆ°Æ¡ng á»©ng vá»›i tÃªn cá»§a controller bá» háº­u tá»‘ controller
+    + Index lÃ  tÃªn method public
+    + id lÃ  tham sá»‘
 </p>
 
-<h3>2. Tạo Controller và Action</h3>
+<h3>2. Táº¡o Controller vÃ  Action</h3>
 <p>
-    - Controller là lớp chịu trách nhiệm xử lý yêu cầu HTTP.
-    - Mỗi phương thức public trong controller được gọi là một action.
-    - Action trả về IActionResult, ví dụ View(), RedirectToAction(), Json(), Content().
-    - Controller lấy dữ liệu từ model và kiểm soát luồng thực thi.
+    - Controller lÃ  lá»›p chá»‹u trÃ¡ch nhiá»‡m xá»­ lÃ½ yÃªu cáº§u HTTP.
+    - Má»—i phÆ°Æ¡ng thá»©c public trong controller Ä‘Æ°á»£c gá»i lÃ  má»™t action.
+    - Action tráº£ vá» IActionResult, vÃ­ dá»¥ View(), RedirectToAction(), Json(), Content().
+    - Controller láº¥y dá»¯ liá»‡u tá»« model vÃ  kiá»ƒm soÃ¡t luá»“ng thá»±c thi.
 </p>
 
-<h3>3. Tạo View tương ứng với Controller và Action</h3>
+<h3>3. Táº¡o View tÆ°Æ¡ng á»©ng vá»›i Controller vÃ  Action</h3>
 <p>
-    - View là file Razor (.cshtml) chứa markup HTML và mã C# nhẹ.
-    - View nhận dữ liệu từ controller và render ra HTML trả về cho trình duyệt.
-    - View thường nằm trong thư mục có tên trùng với controller.
-
-<h3>4. Gửi và nhận dữ liệu giữa Controller và View</h3>
-<p>
-    <b>ViewBag:</b> Là một đối tượng động (dynamic)giúp truyền dữ liệu đơn giản nhanh chóng mà không cần định nghĩa kiểu dữ liệu cứng.
-
-<p>
-    <b>ViewData:</b>Tương tự ViewBag nhưng hoạt động dạng từ điển (Dictionary) với cặp key-value, cần ép kiểu khi lấy dữ liệu ra ở View.
+    - View lÃ  file Razor (.cshtml) chá»©a markup HTML vÃ  mÃ£ C# nháº¹.
+    - View nháº­n dá»¯ liá»‡u tá»« controller vÃ  render ra HTML tráº£ vá» cho trÃ¬nh duyá»‡t.
+    - View thÆ°á»ng náº±m trong thÆ° má»¥c cÃ³ tÃªn trÃ¹ng vá»›i controller.
 </p>
 
-<h3>5. Gửi và nhận dữ liệu thông qua Model</h3>
+<h3>4. Gá»­i vÃ  nháº­n dá»¯ liá»‡u giá»¯a Controller vÃ  View</h3>
 <p>
-    Model dùng để biểu diễn và lưu trữ dữ liệu.
-    MVC sử dụng Model Binding để tự động ánh xạ dữ liệu từ Form
-    vào đối tượng Model trong Controller.
+    <b>ViewBag/ViewData:</b> DÃ¹ng khi cáº§n truyá»n dá»¯ liá»‡u nhá» láº», Ä‘á»™c láº­p khÃ´ng cáº§n táº¡o Model riÃªng.
 </p>
 
+<p>
+    <b>TempData:</b> DÃ¹ng Ä‘á»ƒ lÆ°u dá»¯ liá»‡u táº¡m thá»i qua cÃ¡c request (thÆ°á»ng dÃ¹ng khi chuyá»ƒn hÆ°á»›ng RedirectToAction).
+</p>
+
+<h3>5. Gá»­i vÃ  nháº­n dá»¯ liá»‡u thÃ´ng qua Model</h3>
+<p>
+    - Controller:return
+    - View(model);View: Khai bÃ¡o @Model TÃªnModel á»Ÿ Ä‘áº§u trang vÃ  gá»i @Model.Property Ä‘á»ƒ dÃ¹ng.
+</p>
