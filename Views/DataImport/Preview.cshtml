@@ -1,0 +1,133 @@
+@model DemoMVC.Models.ViewModels.DataImportPreviewVM
+@{
+    ViewData["Title"] = "Xác nhận nhập dữ liệu";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <div class="text-primary fw-semibold text-uppercase small">Kiểm tra trước khi ghi</div>
+        <h1 class="h2 mb-2">Xác nhận nhập dữ liệu</h1>
+        <p class="text-secondary mb-0">Kiểm tra tóm tắt và chọn cách ghi để tiếp tục.</p>
+    </div>
+
+    @if (Model.Errors.Count > 0)
+    {
+        <div class="alert alert-danger" role="alert">
+            <h2 class="h6 alert-heading">Không thể xác nhận file này</h2>
+            <ul class="mb-0">
+                @foreach (var error in Model.Errors)
+                {
+                    <li>@error</li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-4">
+            <h2 class="h5 mb-3">Tóm tắt file</h2>
+            <dl class="row mb-0">
+                <dt class="col-sm-3">Bảng</dt>
+                <dd class="col-sm-9">@Model.TableLabel (@Model.TableName)</dd>
+                <dt class="col-sm-3">Tên file</dt>
+                <dd class="col-sm-9 text-break">@Model.FileName</dd>
+                <dt class="col-sm-3">Số dòng hợp lệ</dt>
+                <dd class="col-sm-9">@Model.RowCount.ToString("N0")</dd>
+                <dt class="col-sm-3">Dòng hiện có</dt>
+                <dd class="col-sm-9">@Model.ExistingRowCount.ToString("N0")</dd>
+            </dl>
+        </div>
+    </div>
+
+    @if (Model.SampleRows.Count > 0)
+    {
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Xem trước tối đa 20 dòng</h2>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                @foreach (var header in Model.Headers)
+                                {
+                                    <th scope="col">@header</th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var row in Model.SampleRows)
+                            {
+                                <tr>
+                                    @foreach (var value in row)
+                                    {
+                                        <td>@value</td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                @if (Model.RowCount > Model.SampleRows.Count)
+                {
+                    <div class="form-text mt-2">
+                        Còn @(Model.RowCount - Model.SampleRows.Count) dòng chưa hiển thị.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+    @if (Model.CanCommit)
+    {
+        <form asp-action="Confirm" method="post" class="card border-0 shadow-sm">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="token" value="@Model.Token" />
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Chọn cách ghi dữ liệu</h2>
+                <div class="form-check border rounded p-3 ps-5 mb-3">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="mode"
+                           id="appendMode"
+                           value="Append"
+                           checked />
+                    <label class="form-check-label fw-semibold" for="appendMode">
+                        Ghi bổ sung
+                        <span class="d-block fw-normal text-secondary small">
+                            Giữ nguyên dữ liệu hiện có và thêm các dòng trong file.
+                        </span>
+                    </label>
+                </div>
+                <div class="alert alert-danger">
+                    <strong>Cảnh báo ghi đè:</strong>
+                    dữ liệu của bảng <strong>@Model.TableName</strong> sẽ được thay bằng nội dung file.
+                    Bảng Identity không bị thay đổi. Nếu khóa ngoại đang tham chiếu đến dữ liệu bị loại bỏ,
+                    thao tác sẽ bị hủy toàn bộ.
+                </div>
+                <div class="form-check border rounded p-3 ps-5 mb-4">
+                    <input class="form-check-input"
+                           type="radio"
+                           name="mode"
+                           id="overwriteMode"
+                           value="Overwrite" />
+                    <label class="form-check-label fw-semibold" for="overwriteMode">
+                        Ghi đè dữ liệu
+                        <span class="d-block fw-normal text-secondary small">
+                            Chỉ thay các dòng trong bảng đã chọn; thao tác được thực hiện nguyên tử.
+                        </span>
+                    </label>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Xác nhận và ghi dữ liệu
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+                </div>
+            </div>
+        </form>
+    }
+    else
+    {
+        <a asp-action="Index" class="btn btn-outline-secondary">Quay lại tải file khác</a>
+    }
+</div>

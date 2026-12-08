@@ -1,0 +1,95 @@
+@model DemoMVC.Models.ViewModels.DataImportIndexVM
+@{
+    ViewData["Title"] = "Nhập dữ liệu";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <div class="text-primary fw-semibold text-uppercase small">Công cụ dữ liệu</div>
+        <h1 class="h2 mb-2">Nhập dữ liệu từ Excel hoặc CSV</h1>
+        <p class="text-secondary mb-0">
+            Chọn bảng, tải mẫu và xem trước dữ liệu. Hệ thống chỉ ghi sau khi bạn xác nhận.
+        </p>
+    </div>
+
+    @if (Model.ErrorMessage is not null)
+    {
+        <div class="alert alert-danger" role="alert">@Model.ErrorMessage</div>
+    }
+    @if (TempData["ImportSuccess"] is string success)
+    {
+        <div class="alert alert-success" role="status">@success</div>
+    }
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Tải dữ liệu lên</h2>
+                    <form asp-action="Preview" method="post" enctype="multipart/form-data">
+                        @Html.AntiForgeryToken()
+                        <div class="mb-3">
+                            <label for="tableName" class="form-label fw-semibold">Bảng dữ liệu</label>
+                            <select id="tableName" name="tableName" class="form-select" required>
+                                <option value="">-- Chọn bảng cần nhập --</option>
+                                @foreach (var table in Model.Tables)
+                                {
+                                    <option value="@table.Name">@table.Label</option>
+                                }
+                            </select>
+                            <div class="form-text">
+                                Các bảng Identity không xuất hiện và không thể nhập qua chức năng này.
+                            </div>
+                        </div>
+                        <div class="mb-4">
+                            <label for="file" class="form-label fw-semibold">File dữ liệu</label>
+                            <input id="file"
+                                   name="file"
+                                   type="file"
+                                   class="form-control"
+                                   accept=".xlsx,.csv"
+                                   required />
+                            <div class="form-text">Định dạng .xlsx hoặc .csv, tối đa 10 MB và 5.000 dòng.</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary px-4">
+                            Xem trước dữ liệu
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h2 class="h5 mb-3">Tải file mẫu</h2>
+                    <p class="text-secondary small">
+                        Dùng đúng tiêu đề cột trong mẫu. Mỗi lần chỉ nhập một bảng.
+                    </p>
+                    <div class="list-group list-group-flush">
+                        @foreach (var table in Model.Tables)
+                        {
+                            <div class="list-group-item px-0 d-flex justify-content-between align-items-center gap-3">
+                                <div>
+                                    <div class="fw-semibold">@table.Label</div>
+                                    <div class="small text-secondary">@table.Description</div>
+                                </div>
+                                <a asp-action="Template"
+                                   asp-route-tableName="@table.Name"
+                                   class="btn btn-sm btn-outline-primary flex-shrink-0">
+                                    Tải mẫu
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-4 mb-0">
+        <strong>An toàn dữ liệu:</strong>
+        Không có bảng Identity nào được phép chọn. Ghi đè chỉ tác động đến bảng đã chọn;
+        dữ liệu liên quan bởi khóa ngoại sẽ được bảo vệ.
+    </div>
+</div>

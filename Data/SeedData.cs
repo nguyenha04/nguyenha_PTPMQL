@@ -77,17 +77,44 @@ public static class SeedData
         IActionPermissionCatalog actionCatalog)
     {
         const string seedKey = "Lesson14DefaultsV1";
-        if (await dbContext.PermissionSeedStates
-                .AnyAsync(state => state.Key == seedKey))
-        {
-            return;
-        }
-
         var adminRole = await roleManager.FindByNameAsync("Admin")
             ?? throw new InvalidOperationException("The Admin role was not seeded.");
         var userRole = await roleManager.FindByNameAsync("User")
             ?? throw new InvalidOperationException("The User role was not seeded.");
         var actions = actionCatalog.GetProtectedActions();
+        var isInitialSeed = !await dbContext.PermissionSeedStates
+            .AnyAsync(state => state.Key == seedKey);
+
+        var existingAdminKeys = await dbContext.RolePermissions
+            .Where(permission => permission.RoleId == adminRole.Id)
+            .Select(permission => new
+            {
+                permission.ControllerName,
+                permission.ActionName,
+                permission.HttpMethod
+            })
+            .ToListAsync();
+        var existingAdminKeySet = existingAdminKeys
+            .Select(permission =>
+                $"{permission.ControllerName}|{permission.ActionName}|{permission.HttpMethod}")
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        dbContext.RolePermissions.AddRange(
+            actions
+                .Where(action => !existingAdminKeySet.Contains(action.Key))
+                .Select(action => new RolePermission
+                {
+                    RoleId = adminRole.Id,
+                    ControllerName = action.ControllerName,
+                    ActionName = action.ActionName,
+                    HttpMethod = action.HttpMethod
+                }));
+
+        if (!isInitialSeed)
+        {
+            await dbContext.SaveChangesAsync();
+            return;
+        }
 
         var defaultUserActions = actions
             .Where(action =>
@@ -123,15 +150,6 @@ public static class SeedData
                 + string.Join(", ", missingActions.Select(action =>
                     $"{action.Item1}/{action.Item2}")));
         }
-
-        dbContext.RolePermissions.AddRange(
-            actions.Select(action => new RolePermission
-            {
-                RoleId = adminRole.Id,
-                ControllerName = action.ControllerName,
-                ActionName = action.ActionName,
-                HttpMethod = action.HttpMethod
-            }));
 
         dbContext.RolePermissions.AddRange(
             defaultUserActions.Select(action => new RolePermission

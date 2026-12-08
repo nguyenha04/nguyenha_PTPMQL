@@ -81,7 +81,10 @@ builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 // =====================================================
 
 builder.Services.AddScoped<DynamicAuthorizationFilter>();
+builder.Services.AddScoped<StudentCodeGenerator>();
 builder.Services.AddSingleton<IActionPermissionCatalog, ActionPermissionCatalog>();
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<DataImportService>();
 builder.Services.AddControllersWithViews(options =>
     options.Filters.AddService<DynamicAuthorizationFilter>());
 

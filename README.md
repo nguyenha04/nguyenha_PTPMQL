@@ -58,3 +58,11 @@ Tài khoản Admin chỉ được tạo khi chưa có user với email đã cấ
   ```
 
 - Ứng dụng không tự chạy migration. Lệnh trên không được chạy nhắm vào database production nếu chưa có kế hoạch sao lưu/khôi phục phù hợp.
+
+## Bài 15: Nhập dữ liệu Excel/CSV
+
+- Admin truy cập **Nhập dữ liệu** trên thanh điều hướng để chọn một bảng, tải file mẫu CSV hoặc xem trước file `.xlsx`/`.csv`.
+- Các bảng nhập được lấy từ danh sách cho phép: `Students`, `Faculties`, `RolePermissions`, `PermissionSeedStates`. Không có bảng Identity (`AspNetUsers`, `AspNetRoles`, `AspNetUserRoles`, ...) trong danh sách hoặc API ghi.
+- File phải có đúng các cột trong mẫu; tối đa 10 MB và 5.000 dòng. Mã sinh viên có thể để trống để hệ thống tự sinh theo quy tắc hiện tại. Vai trò, Action, khóa ngoại và dữ liệu trùng được kiểm tra trước khi ghi.
+- Sau bước xem trước, chọn **Ghi bổ sung** hoặc **Ghi đè dữ liệu**. Ghi đè chỉ tác động đến bảng đã chọn và được thực hiện trong transaction; thao tác bị từ chối nếu làm mất khoa đang được sinh viên tham chiếu hoặc các quyền quản trị bắt buộc của Admin. Bản xem trước chỉ dùng một lần, gắn với người đăng nhập và hết hạn sau 15 phút.
+- Không cần migration mới. Không chạy chức năng nhập trên dữ liệu production nếu chưa sao lưu và có phương án phục hồi phù hợp.

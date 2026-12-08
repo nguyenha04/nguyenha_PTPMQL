@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using DemoMVC.Data;
 using DemoMVC.Models.Entities;
+using DemoMVC.Services;
 
 namespace DemoMVC.Controllers
 {
@@ -11,10 +12,14 @@ namespace DemoMVC.Controllers
     public class StudentController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly StudentCodeGenerator _studentCodeGenerator;
 
-        public StudentController(ApplicationDbContext context)
+        public StudentController(
+            ApplicationDbContext context,
+            StudentCodeGenerator studentCodeGenerator)
         {
             _context = context;
+            _studentCodeGenerator = studentCodeGenerator;
         }
 
         // 1. Trang quản lý sinh viên
@@ -128,7 +133,8 @@ namespace DemoMVC.Controllers
         {
             try
             {
-                student.StudentCode = await GenerateStudentCodeAsync();
+                student.StudentCode = (await _studentCodeGenerator
+                    .GenerateAsync(1))[0];
 
                 ModelState.Remove(nameof(Student.StudentCode));
 
@@ -318,43 +324,7 @@ namespace DemoMVC.Controllers
             }
         }
 
-        // 7. Tự động sinh mã sinh viên
-        private async Task<string> GenerateStudentCodeAsync()
-        {
-            const string prefix = "282105";
-
-            var codes = await _context.Students
-                .AsNoTracking()
-                .Where(s => s.StudentCode.StartsWith(prefix))
-                .Select(s => s.StudentCode)
-                .ToListAsync();
-
-            int maxSequence = codes
-                .Where(code => code.Length == 10)
-                .Select(code =>
-                {
-                    string suffix = code.Substring(6, 4);
-
-                    return int.TryParse(suffix, out int number)
-                        ? number
-                        : 0;
-                })
-                .DefaultIfEmpty(0)
-                .Max();
-
-            int nextSequence = maxSequence + 1;
-
-            if (nextSequence > 9999)
-            {
-                throw new InvalidOperationException(
-                    "Đã vượt quá số lượng mã sinh viên."
-                );
-            }
-
-            return prefix + nextSequence.ToString("D4");
-        }
-
-        // 8. Lấy lỗi Validation
+        // 7. Lấy lỗi Validation
         private Dictionary<string, string[]> GetValidationErrors()
         {
             return ModelState
