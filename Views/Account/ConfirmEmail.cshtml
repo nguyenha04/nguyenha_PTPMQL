@@ -1,0 +1,47 @@
+@model bool
+
+@{
+    ViewData["Title"] = "Xác nhận email";
+}
+
+<div class="container mt-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 550px;">
+        <div class="card-body text-center p-4">
+
+            @if (Model)
+            {
+                <h3 class="text-success mb-3">
+                    Xác nhận email thành công!
+                </h3>
+
+                <p>
+                    Tài khoản DemoMVC của bạn đã được kích hoạt.
+                    Bây giờ bạn có thể đăng nhập.
+                </p>
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="btn btn-success">
+                    Đăng nhập
+                </a>
+            }
+            else
+            {
+                <h3 class="text-danger mb-3">
+                    Xác nhận email thất bại!
+                </h3>
+
+                <p>
+                    Liên kết không hợp lệ hoặc token đã hết hạn.
+                </p>
+
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="btn btn-secondary">
+                    Về trang chủ
+                </a>
+            }
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,103 @@
+
+@model DemoMVC.Models.ViewModels.LoginVM
+
+@{
+    ViewData["Title"] = "Đăng nhập";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white text-center">
+                    <h4 class="mb-0">ĐĂNG NHẬP</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    @if (TempData["SuccessMessage"] != null)
+                    {
+                        <div class="alert alert-success">
+                            @TempData["SuccessMessage"]
+                        </div>
+                    }
+
+                    <form asp-controller="Account"
+                          asp-action="Login"
+                          method="post">
+
+                        @Html.AntiForgeryToken()
+
+                        <input type="hidden"
+                               name="returnUrl"
+                               value="@ViewBag.ReturnUrl" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Email"
+                                   class="form-label"></label>
+                            <input asp-for="Email"
+                                   class="form-control"
+                                   placeholder="Nhập email" />
+                            <span asp-validation-for="Email"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Password"
+                                   class="form-label"></label>
+                            <input asp-for="Password"
+                                   class="form-control"
+                                   placeholder="Nhập mật khẩu" />
+                            <span asp-validation-for="Password"
+                                  class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input asp-for="RememberMe"
+                                   class="form-check-input" />
+                            <label asp-for="RememberMe"
+                                   class="form-check-label"></label>
+                        </div>
+
+                        <button type="submit"
+                                class="btn btn-primary w-100">
+                            Đăng nhập
+                        </button>
+                    </form>
+
+                    <hr />
+
+                    <div class="text-center mb-2">
+                        Chưa có tài khoản?
+                        <a asp-controller="Account"
+                           asp-action="Register">
+                            Đăng ký
+                        </a>
+                    </div>
+
+                    <div class="text-center">
+                        <a asp-controller="Account"
+                           asp-action="ForgotPassword">
+                            Quên mật khẩu?
+                        </a>
+                    </div>
+
+                    <div class="text-center mt-2">
+                        <a asp-controller="Account"
+                           asp-action="ResendConfirmationEmail">
+                            Gửi lại email xác nhận
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

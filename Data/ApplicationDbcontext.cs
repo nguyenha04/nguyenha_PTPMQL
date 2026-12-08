@@ -1,10 +1,11 @@
-
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using DemoMVC.Models.Entities;
 
 namespace DemoMVC.Data
 {
-    public class ApplicationDbContext : DbContext
+    public class ApplicationDbContext
+        : IdentityDbContext<ApplicationUser>
     {
         public ApplicationDbContext(
             DbContextOptions<ApplicationDbContext> options)
@@ -12,11 +13,9 @@ namespace DemoMVC.Data
         {
         }
 
-        // Các bảng trong Database
         public DbSet<Student> Students { get; set; }
         public DbSet<Faculty> Faculties { get; set; }
 
-        // Cấu hình quan hệ giữa Student và Faculty
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);

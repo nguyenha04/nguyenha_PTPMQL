@@ -1,11 +1,13 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using DemoMVC.Data;
 using DemoMVC.Models.Entities;
 
 namespace DemoMVC.Controllers
 {
+    [Authorize]
     public class StudentController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -120,6 +122,7 @@ namespace DemoMVC.Controllers
 
         // 4. AJAX - Thêm sinh viên
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateAjax(
             [Bind("FullName,FacultyId")] Student student)
@@ -197,6 +200,7 @@ namespace DemoMVC.Controllers
 
         // 5. AJAX - Sửa sinh viên
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> EditAjax(
             [Bind("StudentCode,FullName,FacultyId")] Student student)
@@ -271,6 +275,7 @@ namespace DemoMVC.Controllers
 
         // 6. AJAX - Xóa sinh viên
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteAjax(string id)
         {

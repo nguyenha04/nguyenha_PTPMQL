@@ -1,11 +1,13 @@
 
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 using DemoMVC.Data;
 using DemoMVC.Models.Entities;
 
 namespace DemoMVC.Controllers
 {
+    [Authorize]
     public class FacultyController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -28,6 +30,7 @@ namespace DemoMVC.Controllers
 
         // 2. CREATE: Hiển thị form thêm khoa
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult Create()
         {
             return View();
@@ -35,6 +38,7 @@ namespace DemoMVC.Controllers
 
         // CREATE: Lưu khoa mới
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
             [Bind("FacultyId,FacultyName")] Faculty faculty)
@@ -95,6 +99,7 @@ namespace DemoMVC.Controllers
 
         // 4. UPDATE: Hiển thị form sửa khoa
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -114,6 +119,7 @@ namespace DemoMVC.Controllers
 
         // UPDATE: Lưu thông tin khoa
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
             string id,
@@ -152,6 +158,7 @@ namespace DemoMVC.Controllers
 
         // 5. DELETE: Hiển thị trang xác nhận xóa
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(string id)
         {
             if (string.IsNullOrWhiteSpace(id))
@@ -173,6 +180,7 @@ namespace DemoMVC.Controllers
 
         // DELETE: Thực hiện xóa khoa
         [HttpPost, ActionName("Delete")]
+        [Authorize(Roles = "Admin")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(string id)
         {
