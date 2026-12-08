@@ -100,6 +100,40 @@ namespace DemoMVC.Migrations
                     b.ToTable("Faculties");
                 });
 
+            modelBuilder.Entity("DemoMVC.Models.Entities.PermissionSeedState", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Key");
+
+                    b.ToTable("PermissionSeedStates");
+                });
+
+            modelBuilder.Entity("DemoMVC.Models.Entities.RolePermission", b =>
+                {
+                    b.Property<string>("RoleId")
+                        .HasMaxLength(450)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ControllerName")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ActionName")
+                        .HasMaxLength(128)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HttpMethod")
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("RoleId", "ControllerName", "ActionName", "HttpMethod");
+
+                    b.ToTable("RolePermissions");
+                });
+
             modelBuilder.Entity("DemoMVC.Models.Entities.Student", b =>
                 {
                     b.Property<string>("StudentCode")
@@ -246,6 +280,15 @@ namespace DemoMVC.Migrations
                     b.HasKey("UserId", "LoginProvider", "Name");
 
                     b.ToTable("AspNetUserTokens", (string)null);
+                });
+
+            modelBuilder.Entity("DemoMVC.Models.Entities.RolePermission", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("DemoMVC.Models.Entities.Student", b =>

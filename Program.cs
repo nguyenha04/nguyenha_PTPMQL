@@ -77,10 +77,13 @@ builder.Services.Configure<EmailSettings>(
 builder.Services.AddTransient<IEmailSender, SmtpEmailSender>();
 
 // =====================================================
-// 5. ĐĂNG KÝ MVC
+// 5. ĐĂNG KÝ MVC VÀ PHÂN QUYỀN ĐỘNG
 // =====================================================
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<DynamicAuthorizationFilter>();
+builder.Services.AddSingleton<IActionPermissionCatalog, ActionPermissionCatalog>();
+builder.Services.AddControllersWithViews(options =>
+    options.Filters.AddService<DynamicAuthorizationFilter>());
 
 // =====================================================
 // 6. KHỞI TẠO ỨNG DỤNG

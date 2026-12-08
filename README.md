@@ -45,3 +45,16 @@ dotnet user-secrets set "EmailSettings:Password" "<Gmail App Password>"
 `UserSecretsId` đã có sẵn trong `DemoMVC.csproj`, vì vậy không cần chạy `dotnet user-secrets init`. Hãy tạo Gmail App Password trong cấu hình bảo mật tài khoản Google; không dùng mật khẩu đăng nhập Gmail thông thường.
 
 Tài khoản Admin chỉ được tạo khi chưa có user với email đã cấu hình; password cấu hình không thay đổi password của tài khoản đã tồn tại. Người đăng ký mới nhận role `User`; role này có quyền đọc Student/Faculty, còn thao tác ghi dành cho Admin.
+
+## Bài 14: Quản lý Role và phân quyền động
+
+- Admin quản lý Role tại `/Roles`, gán nhiều Role cho user tại `/UserRoles`, và cấu hình ma trận controller/action/HTTP method tại `/RolePermissions`.
+- Bộ lọc toàn cục kiểm tra quyền theo role trên mỗi request; nếu user có ít nhất một role được cấp quyền thì action được phép. Action chưa có quyền sẽ bị chặn.
+- Các action Account có `[AllowAnonymous]`, cùng Home/Lesson/Lesson5 được khai báo công khai rõ ràng. Role `Admin` và `User` không thể xóa; Role Admin luôn giữ quyền quản trị để tránh tự khóa.
+- Migration `AddRolePermissionsAndSeedState` bổ sung bảng `RolePermissions` và `PermissionSeedStates`. Hãy sao lưu database rồi áp dụng migration vào đúng database đã chọn trước khi chạy ứng dụng phiên bản này:
+
+  ```powershell
+  dotnet ef database update
+  ```
+
+- Ứng dụng không tự chạy migration. Lệnh trên không được chạy nhắm vào database production nếu chưa có kế hoạch sao lưu/khôi phục phù hợp.

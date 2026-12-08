@@ -1,8 +1,10 @@
 using DemoMVC.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace DemoMVC.Controllers;
 
+[AllowAnonymous]
 public class Les5Controller : Controller
 {
     private static readonly List<Lesson5> Users = new();

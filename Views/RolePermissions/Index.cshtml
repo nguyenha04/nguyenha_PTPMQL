@@ -1,0 +1,24 @@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+
+@{
+    ViewData["Title"] = "Phân quyền theo Role";
+}
+
+<h1 class="h3 mb-3">Phân quyền theo Role</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="list-group">
+    @foreach (var role in Model)
+    {
+        <a asp-action="Edit"
+           asp-route-id="@role.Id"
+           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+            <span>@role.Name</span>
+            <span class="btn btn-outline-primary btn-sm">Quản lý quyền</span>
+        </a>
+    }
+</div>

@@ -1,0 +1,27 @@
+@model DemoMVC.Models.ViewModels.RoleEditVM
+
+@{
+    ViewData["Title"] = "Xóa Role";
+}
+
+<h1 class="h3 mb-3">Xóa Role</h1>
+
+<div class="alert alert-warning">
+    Role <strong>@Model.Name</strong> hiện có @ViewData["MemberCount"] thành viên.
+</div>
+@if (Model.IsSystemRole)
+{
+    <div class="alert alert-danger">Không thể xóa Role hệ thống.</div>
+}
+else if ((int)ViewData["MemberCount"]! > 0)
+{
+    <div class="alert alert-info">Cần gỡ Role khỏi tất cả tài khoản trước khi xóa.</div>
+}
+else
+{
+    <form asp-action="Delete" method="post">
+        <input asp-for="Id" type="hidden" />
+        <button type="submit" class="btn btn-danger">Xóa Role</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+    </form>
+}

@@ -1,0 +1,60 @@
+@model DemoMVC.Models.ViewModels.RolePermissionVM
+
+@{
+    ViewData["Title"] = "Phân quyền Role";
+    var requiredAdminManagement = Model.RoleName.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Quyền của Role: @Model.RoleName</h1>
+    <a asp-action="Index" class="btn btn-outline-secondary">Danh sách Role</a>
+</div>
+
+@if (requiredAdminManagement)
+{
+    <div class="alert alert-info">
+        Admin cần giữ quyền quản lý Role, người dùng và ma trận quyền để tránh tự khóa quyền quản trị.
+    </div>
+}
+
+<form asp-action="Edit" method="post">
+    <input asp-for="RoleId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+    <div class="table-responsive">
+        <table class="table table-sm table-striped table-bordered align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Controller</th>
+                    <th>Action</th>
+                    <th>HTTP</th>
+                    <th class="text-center">Cho phép</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var permission in Model.Permissions)
+                {
+                    var isAdminManagementAction = permission.ControllerName is "Roles" or "UserRoles" or "RolePermissions";
+                    <tr>
+                        <td>@permission.ControllerName</td>
+                        <td>@permission.ActionName</td>
+                        <td><span class="badge text-bg-secondary">@permission.HttpMethod</span></td>
+                        <td class="text-center">
+                            <input class="form-check-input"
+                                   type="checkbox"
+                                   name="SelectedPermissionKeys"
+                                   value="@permission.Key"
+                                   checked="@permission.Allowed"
+                                   disabled="@(requiredAdminManagement && isAdminManagementAction)" />
+                            @if (requiredAdminManagement && isAdminManagementAction)
+                            {
+                                <input type="hidden" name="SelectedPermissionKeys" value="@permission.Key" />
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <button type="submit" class="btn btn-primary">Lưu ma trận quyền</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+</form>
